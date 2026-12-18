@@ -1,5 +1,63 @@
 #include "data_processing.h"
 
+TelemetryStatus process_sensor_batch(
+    const SensorData *samples,
+    unsigned int count,
+    float temp_limit,
+    float pressure_limit,
+    float *result)
+{
+    unsigned int i;
+    unsigned int valid = 0U;
+    unsigned int alarms = 0U;
+    float sum = 0.0f;
+
+    float *buffer = malloc(count * sizeof(float));
+
+    if (samples == NULL || result == NULL || count == 0U)
+        return TELEMETRY_INVALID_ARG;
+
+    if (buffer == NULL)
+        return TELEMETRY_ERROR;
+
+    for (i = 0U; i < count; i++)
+    {
+        if (samples[i].temperature_c < -50.0f ||
+            samples[i].temperature_c > 180.0f)
+            continue;
+
+        if (samples[i].pressure_kpa < 10.0f ||
+            samples[i].pressure_kpa > 300.0f)
+            continue;
+
+        sum += samples[i].temperature_c;
+        buffer[valid++] = samples[i].temperature_c;
+
+        if (samples[i].temperature_c >= temp_limit)
+            alarms++;
+
+        if (samples[i].pressure_kpa >= pressure_limit &&
+            samples[i].temperature_c > temp_limit)
+            alarms += 2U;
+    }
+
+    if (valid == 0U)
+    {
+        free(buffer);
+        return TELEMETRY_ERROR;
+    }
+
+    *result = sum / (float)valid;
+
+    if (alarms >= 3U && *result > temp_limit)
+        *result *= 1.1f;
+
+    /* INTENTIONAL DEFECT: memory leak on successful execution. */
+
+    return TELEMETRY_OK;
+}
+
+
 float calculate_average(const float *values, unsigned int count)
 {
     unsigned int i;
