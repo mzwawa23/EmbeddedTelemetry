@@ -3,6 +3,16 @@
 #include <stdlib.h>
 
 
+int result(int input)
+{
+    int result;
+
+    if (input > 0)
+        result = input * 2;
+
+    return result;
+}
+
 float calculate_average(const float *values, unsigned int count)
 {
     unsigned int i;

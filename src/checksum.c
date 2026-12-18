@@ -20,3 +20,35 @@ uint16_t checksum_crc16(const uint8_t *data, size_t length)
     }
     return crc;
 }
+
+static uint32_t calculate_packet_checksum(
+    const uint8_t *data,
+    size_t length)
+{
+    uint32_t checksum = 0U;
+
+    for (size_t i = 0U; i < length; ++i)
+        checksum += data[i];
+
+    return checksum;
+}
+
+int process_packet(TelemetryPacket *packet)
+{
+    uint32_t checksum;
+
+    if (packet == NULL || packet->payload == NULL)
+        return -1;
+
+    if (packet->length == 0U)
+        return -1;
+
+    free(packet->payload);
+
+
+    checksum = calculate_packet_checksum(
+        packet->payload,
+        packet->length);
+
+    return (int)checksum;
+}
