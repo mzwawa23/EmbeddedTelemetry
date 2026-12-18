@@ -1,4 +1,7 @@
 #include "data_processing.h"
+#include <stddef.h>
+#include <stdlib.h>
+
 
 float calculate_average(const float *values, unsigned int count)
 {

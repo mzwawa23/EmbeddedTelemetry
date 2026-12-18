@@ -10,7 +10,6 @@ TelemetryStatus process_sensor_batch(
     unsigned int count,
     float temperature_limit,
     float pressure_limit,
-    float voltage_limit,
     float *result);
     
 #endif
