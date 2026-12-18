@@ -1,6 +1,8 @@
 build/
 cmake-build*/
 sanitizer-build/
+.cpptest/
+reports/
 *.o
 *.a
 *.exe

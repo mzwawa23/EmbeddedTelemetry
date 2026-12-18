@@ -1,0 +1,4 @@
+{
+    "cpptest.testConfiguration": "builtin://MISRA C 2025",
+    "cpptest.commandLinePattern": "cpptestcli ${stopFile} ${compilerConfig} ${testConfig} ${reportDir} ${selectedFiles} -module . -exclude **/tests/** -exclude **/build/** -input build/compile_commands.json"
+}
