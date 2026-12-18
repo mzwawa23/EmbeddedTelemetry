@@ -2,7 +2,7 @@ name: SCA and UT build with execution (main)
 
 on:
   push:
-    branches: [ main ]
+    branches: [ master ]
 
 env:
   LINE_COV_GATE: 50
