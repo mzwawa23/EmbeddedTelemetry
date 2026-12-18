@@ -5,6 +5,7 @@ extern "C" {
 
 TEST(Configuration, DefaultsAreValid)
 {
+    ::testing::Test::RecordProperty("cpptest_filename", __FILE__);
     DeviceConfiguration config = {};
     configuration_set_defaults(&config);
     EXPECT_EQ(configuration_validate(&config), TELEMETRY_OK);
@@ -13,6 +14,7 @@ TEST(Configuration, DefaultsAreValid)
 
 TEST(Configuration, RejectsZeroSamplePeriod)
 {
+    ::testing::Test::RecordProperty("cpptest_filename", __FILE__);
     DeviceConfiguration config = {};
     configuration_set_defaults(&config);
     config.sample_period_ms = 0U;

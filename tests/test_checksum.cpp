@@ -5,6 +5,7 @@ extern "C" {
 
 TEST(Checksum, EmptyInputUsesInitialValue)
 {
+    ::testing::Test::RecordProperty("cpptest_filename", __FILE__);
     EXPECT_EQ(checksum_crc16(nullptr, 0U), 0xFFFFU);
 }
 

@@ -11,13 +11,13 @@
         },        {
             "label": "Configure and Build",
             "type": "shell",
-            "command": "bash -c 'cmake -S . -B build -DTELEMETRY_BUILD_TESTS=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=1;cmake --build build'",
+            "command": "bash -c 'cmake -S . -B build -DTELEMETRY_BUILD_TESTS=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=1 -DCPPTEST_COVERAGE=ON;cmake --build build'",
             "group": "build"
         },
         {
             "label": "Run",
             "type": "shell",
-            "command": "bash -c 'ctest --test-dir build --output-on-failure'",
+            "command": "bash -c 'ctest --test-dir build --output-on-failure --output-junit test-results.xml'",
             "group": "build"
         },
         {

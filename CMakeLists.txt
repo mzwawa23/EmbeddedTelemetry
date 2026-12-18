@@ -12,6 +12,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_VERBOSE_MAKEFILE ON)
 
+if(CPPTEST_COVERAGE)
+  include(cpptest-coverage.cmake)
+endif()
+
 add_library(telemetry STATIC
     src/sensor_manager.c
     src/data_processing.c

@@ -1,4 +1,5 @@
 {
-    "cpptest.testConfiguration": "builtin://MISRA C 2025",
-    "cpptest.commandLinePattern": "cpptestcli ${stopFile} ${compilerConfig} ${testConfig} ${reportDir} ${selectedFiles} -module . -exclude **/tests/** -exclude **/build/** -input build/compile_commands.json"
+    "liveServer.settings.CustomBrowser": "firefox",
+    "cpptest.testConfiguration": "/home/marcin/work/source/github/EmbeddedTelemetry/conf/Recommended Rules.properties",
+    "cpptest.commandLinePattern": "cpptestcli ${stopFile} ${compilerConfig} ${testConfig} ${reportDir} ${selectedFiles} -module . -showdetails -exclude **/tests/** -exclude **/build/** -input build/compile_commands.json"
 }

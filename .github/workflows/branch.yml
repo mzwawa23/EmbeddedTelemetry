@@ -1,0 +1,165 @@
+name: SCA and UT build with execution (branch)
+
+on:
+  push:
+    branches: [ feature* ]
+
+env:
+  LINE_COV_GATE: 50
+  MCDC_COV_GATE: 20
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: read
+
+jobs:
+  run-cpptest-SCA:
+    name: Analyze project with C/C++test
+
+    # Specifies required permissions for upload-sarif action
+    permissions:
+      # required for all workflows
+      security-events: write
+      # only required for workflows in private repositories
+      actions: read
+      contents: read
+
+    # Specifies the type of runner that the job will run on.
+    runs-on: self-hosted
+
+    # Steps represent a sequence of tasks that will be executed as part of the job.
+    steps:
+
+    - name: Clean github workspace
+      shell: bash
+      working-directory: ${{github.workspace}}
+      run: rm -rf *.*
+
+    # Checks out your repository under $GITHUB_WORKSPACE, so that your job can access it.
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    # Configures your CMake project. Be sure the compile_commands.json file is created.
+    - name: Configure project
+      run: cmake -S . -B build -DTELEMETRY_BUILD_TESTS=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=1
+
+    # Builds your CMake project. (This step is optional, as it is not required for code analysis).
+    #- name: Build project (optional)
+    #  run: cmake --build build
+
+    # Runs code analysis with C/C++test.
+    - name: Run C/C++test
+      # Use the 'run-cpptest-action' GitHub action.
+      uses: parasoft/run-cpptest-action@2.0.2
+      # Optional parameters for 'run-cpptest-action'.
+      with:
+        # For CMake-based projects, use a compile_commands.json file as the input for analysis. 
+        input: build/compile_commands.json
+        testConfig: 'builtin://MISRA C 2025'
+        # Uncomment if you are using C/C++test 2020.2 to generate a SARIF report:
+        # reportFormat: xml,html,custom
+        # additionalParams: '-property report.custom.extension=sarif -property report.custom.xsl.file=${PARASOFT_SARIF_XSL}'
+        additionalParams: -showdetails -exclude "**/build/**" -exclude "**/tests/**" -property scontrol.rep1.git.workspace=${{github.workspace}} -property session.tag=feature_branch -property build.id=${{github.ref_name}} -fail
+
+    # Uploads analysis results in the SARIF format, so that they are displayed as GitHub code scanning alerts.
+    - name: Upload results (SARIF)
+      if: always()
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: reports/report.sarif
+    
+    # Uploads an archive that includes all report files (.xml, .html, .sarif).
+    - name: Archive reports
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: CpptestReports
+        path: reports/*.*
+
+
+  build_with_ut_ccov:
+    runs-on: self-hosted
+    continue-on-error: true
+      
+    steps:
+    - uses: actions/checkout@v2
+      
+    - name: Set build id
+      shell: bash
+      working-directory: ${{github.workspace}}
+      run: echo "build_id=build-$(date +'%Y-%m-%d-%H-%M')" >> $GITHUB_ENV 
+      
+    - name: Configure CMake
+      shell: bash
+      working-directory: ${{github.workspace}}
+      run: cmake -S . -B build -DTELEMETRY_BUILD_TESTS=ON -DCPPTEST_COVERAGE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=1
+      
+    - name: Build 
+      working-directory: ${{github.workspace}}
+      shell: bash
+      # Execute the build.  You can specify a specific target with "--target <NAME>"
+      run: cmake --build build
+      
+    - name: Coverage Logs Cleanup
+      working-directory: ${{github.workspace}}/build
+      shell: bash
+      # Execute the build.  You can specify a specific target with "--target <NAME>"
+      run: rm -rf cpptest-coverage/*/*.clog
+      
+    - name: Run Tests
+      working-directory: ${{github.workspace}}/build
+      if: always()
+      continue-on-error: true
+      shell: bash
+      run: ctest --test-dir build --output-on-failure --output-junit test-results.xml
+      
+    - name: Generate Reports
+      working-directory: ${{github.workspace}}/build
+      shell: bash
+      run: make cpptestcov-compute cpptestcov-suppress cpptestcov-report
+
+  #  - name: Publish Reports to DTP
+  #    working-directory: ${{github.workspace}}/build
+  #    shell: bash
+  #    run: cpptestcov report dtp -coverage="LC,SC,BC,DC,SCC,MCDC,FC,CC" ../.coverage  atm_cpp14.xml -root .. -settings ../cpptestcli.properties
+      
+    - name: Archive reports
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: CoverageReports
+        path: |
+          ${{github.workspace}}/.coverage/*.*
+          ${{github.workspace}}/build/cpptest-coverage
+      
+    - name: Setup Pages
+      uses: actions/configure-pages@v3
+      
+    - name: Fix permissions
+      run: |
+          chmod -c -R +rX "_site/" | while read line; do
+            echo "::warning title=Invalid file permissions automatically fixed::$line"
+          done
+      
+    - name: Upload Artifact
+      uses: actions/upload-pages-artifact@v3
+      with:
+        path: ${{github.workspace}}/.coverage
+      
+  #  - name: Deploy to GitHub Pages
+  #    id: deployment
+  #    uses: actions/deploy-pages@v3
+      
+    - name: Line Coverage Quality Gate
+      working-directory: ${{github.workspace}}
+      shell: bash
+      # Query for project's coverage and compare with the gate requirements     
+      run: NUMBER=$(cpptestcov query -coverage LC .coverage) && if [[ $NUMBER -lt $LINE_COV_GATE ]]; then echo "Line coverage quality gate failed"; echo "Expected result $LINE_COV_GATE%, achieved $NUMBER%"; echo "Check html report https://mzwawa23.github.io/Embedded_Telemetry/report.html"; false; else echo "Line coverage quality gate passed with $NUMBER% (required $LINE_COV_GATE %)"; echo "check html report https://mzwawa23.github.io/Embedded_Telemetry/report.html for details"; true; fi      
+            
+    - name: MCDC Coverage Quality Gate
+      working-directory: ${{github.workspace}}
+      shell: bash
+      # Query for project's coverage and compare with the gate requirements
+      run: NUMBER=$(cpptestcov query -coverage MCDC .coverage) && if [[ $NUMBER -lt $MCDC_COV_GATE ]]; then echo "MCDC coverage quality gate failed"; echo "Expected result $MCDC_COV_GATE%, achieved $NUMBER%"; echo "Check html report https://mzwawa23.github.io/Embedded_Telemetry/report.html"; false; else echo "MCDC coverage quality gate passed with $NUMBER% (required $MCDC_COV_GATE%)"; echo "check html report https://mzwawa23.github.io/Embedded_Telemetry/report.html for details"; true; fi      

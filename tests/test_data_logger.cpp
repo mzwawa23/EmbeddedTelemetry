@@ -5,6 +5,7 @@ extern "C" {
 
 TEST(DataLogger, StoresAndReadsSample)
 {
+    ::testing::Test::RecordProperty("cpptest_filename", __FILE__);
     DataLogger logger = {};
     SensorData input = {25.0f, 100.0f, 3.3f, 7U};
     SensorData output = {};
@@ -16,6 +17,7 @@ TEST(DataLogger, StoresAndReadsSample)
 
 TEST(DataLogger, HeadWrapsAtCapacity)
 {
+    ::testing::Test::RecordProperty("cpptest_filename", __FILE__);
     DataLogger logger = {};
     SensorData sample = {};
     logger_init(&logger);
