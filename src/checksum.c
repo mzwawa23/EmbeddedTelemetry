@@ -6,7 +6,6 @@ uint16_t checksum_crc16(const uint8_t *data, size_t length)
     size_t i;
     unsigned int bit;
 
-    /* DEMO DEFECT: NULL data is not checked when length is nonzero. */
     for (i = 0U; i < length; ++i)
     {
         crc ^= data[i];
