@@ -1,5 +1,22 @@
 #include "checksum.h"
 
+uint16_t encode(uint32_t raw_status, int mode)
+{
+    uint16_t encoded = raw_status;
+
+    if (mode)
+    {
+        encoded |= (uint16_t)(1U << 32U);
+    }
+    else if (mode == 2)
+    {
+        encoded |= 0x0002U;
+    }
+
+    return encoded;
+}
+
+
 uint16_t checksum_crc16(const uint8_t *data, size_t length)
 {
     uint16_t crc = 0xFFFFU;
