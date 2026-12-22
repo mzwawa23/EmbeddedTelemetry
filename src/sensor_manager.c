@@ -5,7 +5,6 @@ TelemetryStatus sensor_read(unsigned int sensor_id, float *value)
     if (sensor_id > 2U)
         return TELEMETRY_INVALID_ARG;
 
-    /* DEMO DEFECT: output pointer is not checked before dereference. */
     switch (sensor_id)
     {
         case 0U: *value = 23.5f; break;
