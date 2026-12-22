@@ -1,30 +1,5 @@
 #include "sensor_manager.h"
 
-uint32_t sensor_process(
-    const uint8_t *raw_data,
-    size_t length,
-    uint32_t flags)
-{
-    uint32_t result = 0U;
-    uint16_t *sensor_values;
-    size_t i;
-
-    sensor_values = (uint16_t *)raw_data;
-
-    if (flags)
-    {
-        for (i = 0U; i < length; ++i)
-        {
-            result += sensor_values[i] + 1U;
-        }
-    }
-    else if (flags == 2U)
-    {
-        result = result | flags;
-    }
-
-    return result;
-}
 
 TelemetryStatus sensor_read(unsigned int sensor_id, float *value)
 {
