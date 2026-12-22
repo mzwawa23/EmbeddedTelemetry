@@ -61,7 +61,8 @@ jobs:
         # Uncomment if you are using C/C++test 2020.2 to generate a SARIF report:
         # reportFormat: xml,html,custom
         # additionalParams: '-property report.custom.extension=sarif -property report.custom.xsl.file=${PARASOFT_SARIF_XSL}'
-        additionalParams: -showdetails -exclude "**/build/**" -exclude "**/tests/**" -property scontrol.rep1.git.workspace=${{github.workspace}} -property session.tag=feature_branch -property build.id=${{github.ref_name}} -fail
+        additionalParams: -showdetails -exclude "**/build/**" -exclude "**/tests/**" -property scontrol.rep1.git.workspace=${{github.workspace}} -property scope.scontrol.ref.branch=origin/master -property scope.scontrol.lines.filter.mode=branch -property scope.scontrol.files.filter.mode=branch -property session.tag=feature_branch -property build.id=${{github.ref_name}} -property dtp.project=EmbeddedTelemetry_feature_branches -fail -publish
+
 
     # Uploads analysis results in the SARIF format, so that they are displayed as GitHub code scanning alerts.
    # - name: Upload results (SARIF)
@@ -162,4 +163,4 @@ jobs:
       working-directory: ${{github.workspace}}
       shell: bash
       # Query for project's coverage and compare with the gate requirements
-      run: NUMBER=$(cpptestcov query -coverage MCDC .coverage) && if [[ $NUMBER -lt $MCDC_COV_GATE ]]; then echo "MCDC coverage quality gate failed"; echo "Expected result $MCDC_COV_GATE%, achieved $NUMBER%"; echo "Check html report https://mzwawa23.github.io/Embedded_Telemetry/report.html"; false; else echo "MCDC coverage quality gate passed with $NUMBER% (required $MCDC_COV_GATE%)"; echo "check html report https://mzwawa23.github.io/Embedded_Telemetry/report.html for details"; true; fi      
+      run: NUMBER=$(cpptestcov query -coverage MCDC .coverage) && if [[ $NUMBER -lt $MCDC_COV_GATE ]]; then echo "MCDC coverage quality gate failed"; echo "Expected result $MCDC_COV_GATE%, achieved $NUMBER%"; echo "Check html report https://mzwawa23.github.io/Embedded_Telemetry/report.html"; false; else echo "MCDC coverage quality gate passed with $NUMBER% (required $MCDC_COV_GATE%)"; echo "check html report https://mzwawa23.github.io/Embedded_Telemetry/report.html for details"; true; fi
