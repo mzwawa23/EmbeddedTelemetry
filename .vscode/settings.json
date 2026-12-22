@@ -1,5 +1,5 @@
 {
     "liveServer.settings.CustomBrowser": "firefox",
     "cpptest.testConfiguration": "/home/marcin/work/source/github/EmbeddedTelemetry/conf/Recommended Rules.properties",
-    "cpptest.commandLinePattern": "cpptestcli ${stopFile} ${compilerConfig} ${testConfig} ${reportDir} ${selectedFiles} -module . -showdetails -exclude **/tests/** -exclude **/build/** -input build/compile_commands.json"
+    "cpptest.commandLinePattern": "cpptestcli ${stopFile} ${compilerConfig} ${testConfig} ${reportDir} ${selectedFiles} -module . -showdetails -exclude **/tests/** -exclude **/build/** -input build/compile_commands.json -property scope.scontrol.lines.filter.mode=branch"
 }
