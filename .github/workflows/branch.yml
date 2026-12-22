@@ -1,7 +1,7 @@
 name: SCA and UT build with execution (branch)
 
 on:
-  push
+  push:
     branches: [ feature* ]
 
 env:
