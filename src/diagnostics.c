@@ -3,7 +3,7 @@
 #include <stddef.h>
 #include <stdlib.h>
 
-/* DEMO DEFECT: global diagnostic state is not protected for concurrent access. */
+
 static DiagnosticCode current_diagnostic = DIAG_NONE;
 
 void diagnostics_set(DiagnosticCode code)
